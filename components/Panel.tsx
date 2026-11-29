@@ -33,23 +33,3 @@ export function Panel({ file, badge, children, className = "", bodyClassName = "
     </div>
   );
 }
-
-const TOKEN = /\{([gbrypa]):([^}]+)\}/g;
-
-/** Renders "{g:word}"-style colour tokens as highlighted spans. */
-export function Rich({ text }: { text: string }) {
-  const parts: ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(TOKEN)) {
-    const idx = m.index ?? 0;
-    if (idx > last) parts.push(text.slice(last, idx));
-    parts.push(
-      <span key={idx} className={m[1]}>
-        {m[2]}
-      </span>,
-    );
-    last = idx + m[0].length;
-  }
-  if (last < text.length) parts.push(text.slice(last));
-  return <>{parts}</>;
-}

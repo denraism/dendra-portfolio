@@ -1,54 +1,191 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { beyond } from "@/content/profile";
-import { Reveal, ScrollLitText } from "@/components/motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { beyond, type BeyondItem } from "@/content/profile";
+import { site } from "@/content/site";
+import { EASE, RiseLines } from "@/components/motion";
+import { useLocalTime } from "@/components/useLocalTime";
 
-export function BeyondCode() {
-  const frame = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["8%", "-6%"]);
+/** Where each frame sits in the spread (lg+)… */
+const GRID: Record<BeyondItem["id"], string> = {
+  stage: "col-span-12 sm:col-span-6 lg:col-span-5 lg:row-span-2",
+  frames: "col-span-12 sm:col-span-6 lg:col-span-7",
+  stories: "col-span-6 lg:col-span-3",
+  home: "col-span-6 lg:col-span-4",
+  events: "col-span-12 lg:col-span-7",
+};
+
+/** …and the proportion of each image. */
+const SHAPE: Record<BeyondItem["id"], string> = {
+  stage: "aspect-[4/5] lg:aspect-auto lg:flex-1",
+  frames: "aspect-[16/10] sm:aspect-[4/5] lg:aspect-[16/9]",
+  stories: "aspect-square",
+  home: "aspect-square lg:aspect-[4/3]",
+  events: "aspect-[16/9] lg:aspect-[21/9]",
+};
+
+function Stage({ item }: { item: BeyondItem }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["4%", "-3%"]);
+  return (
+    <div ref={ref} className="absolute inset-0 bg-ink-2 bg-[radial-gradient(110%_75%_at_50%_100%,rgb(13_107_74/0.65),transparent_62%)]">
+      <motion.div style={{ y }} className="absolute inset-x-0 -bottom-[8%] h-[114%]">
+        <Image
+          src={item.images[0]}
+          alt={item.alt}
+          fill
+          sizes="(min-width: 1024px) 42vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover object-[62%_92%] transition-transform duration-[1.4s] ease-soft group-hover:scale-[1.04]"
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+function Frames({ item }: { item: BeyondItem }) {
+  return (
+    <Image
+      src={item.images[0]}
+      alt={item.alt}
+      fill
+      sizes="(min-width: 1024px) 58vw, (min-width: 640px) 50vw, 100vw"
+      className="object-cover object-top transition-transform duration-[3s] ease-soft group-hover:-translate-x-[3%] group-hover:scale-[1.12]"
+    />
+  );
+}
+
+/** Cycles through film stills with a soft crossfade. */
+function Stories({ item }: { item: BeyondItem }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((v) => (v + 1) % item.images.length), 2800);
+    return () => window.clearInterval(id);
+  }, [item.images.length]);
+  return (
+    <>
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={item.images[i]}
+          initial={{ opacity: 0, scale: 1.08 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.1, ease: EASE }}
+          className="absolute inset-0"
+        >
+          <Image src={item.images[i]} alt={i === 0 ? item.alt : ""} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover object-[50%_35%]" />
+        </motion.div>
+      </AnimatePresence>
+      <span className="absolute right-4 bottom-4 z-10 flex gap-1" aria-hidden="true">
+        {item.images.map((src, n) => (
+          <span key={src} className={`h-1 rounded-full transition-all duration-500 ${n === i ? "w-5 bg-paper" : "w-1.5 bg-paper/40"}`} />
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** Typographic frame for moments without a photo yet. */
+function TypeFrame({ item }: { item: BeyondItem }) {
+  const time = useLocalTime(site.location.timeZone);
+  const home = item.id === "home";
+  const [big, small] = item.words ?? [item.label, ""];
+  return (
+    <div
+      className={`absolute inset-0 flex flex-col justify-end gap-2 overflow-hidden p-6 ${
+        home
+          ? "bg-[#0d3b2b] bg-[radial-gradient(rgb(233_234_229/0.09)_1px,transparent_1px)] [background-size:18px_18px]"
+          : "bg-ink-2 bg-[repeating-linear-gradient(135deg,rgb(233_234_229/0.05)_0_1px,transparent_1px_14px)]"
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute size-[80%] rounded-full blur-3xl [animation:drift_14s_ease-in-out_infinite_alternate] ${
+          home ? "top-[-30%] right-[-20%] bg-emerald/30" : "bottom-[-40%] left-[-10%] bg-emerald/12"
+        }`}
+      />
+      <span className="relative font-display text-[clamp(2.6rem,1.2rem+4.5vw,5.5rem)] leading-[0.85] font-semibold tracking-[-0.05em] [font-stretch:75%] transition-[letter-spacing] duration-700 ease-soft group-hover:tracking-[-0.02em]">
+        {big}
+      </span>
+      <span className="relative flex items-center gap-2 text-sm text-paper/70 tabular-nums">
+        {home && (
+          <span className="relative flex size-1.5" aria-hidden="true">
+            <span className="absolute inset-0 animate-ping rounded-full bg-emerald/70" />
+            <span className="relative size-1.5 rounded-full bg-emerald" />
+          </span>
+        )}
+        {home ? `${small}, ${time ?? "--:--"} ${site.location.zoneLabel}` : small}
+      </span>
+    </div>
+  );
+}
+
+function Frame({ item, index }: { item: BeyondItem; index: number }) {
+  const media =
+    item.images.length === 0 ? (
+      <TypeFrame item={item} />
+    ) : item.id === "stage" ? (
+      <Stage item={item} />
+    ) : item.id === "stories" ? (
+      <Stories item={item} />
+    ) : (
+      <Frames item={item} />
+    );
 
   return (
-    <section id="beyond" aria-label="Beyond code" className="section-pad border-t border-line">
-      <div className="shell grid-12 gap-y-14">
-        {/* Portrait card */}
-        <div className="col-span-12 md:col-span-5 lg:col-span-4">
-          <div
-            ref={frame}
-            className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_80%_at_50%_100%,rgb(13_107_74/0.55),transparent_60%),linear-gradient(180deg,#1b1f1d,#141716)]"
-          >
-            <motion.div style={{ y }} className="absolute inset-x-0 bottom-0 h-[105%]">
-              <Image
-                src="/images/dendra-cutout.png"
-                alt="Dendra on stage, speaking into a microphone"
-                fill
-                sizes="(min-width: 768px) 40vw, 100vw"
-                className="object-cover object-[62%_100%]"
-              />
-            </motion.div>
-            <span className="glass glass-refract absolute bottom-4 left-4 flex h-10 items-center gap-2 rounded-full px-4 text-sm text-paper">
-              <span className="size-1.5 rounded-full bg-emerald" aria-hidden="true" />
-              On stage as Ketua OSIS
-            </span>
-          </div>
-        </div>
+    <figure className={`flex flex-col gap-2.5 ${GRID[item.id]}`}>
+      <motion.div
+        initial={{ clipPath: "inset(14% 10% 14% 10% round 1.75rem)", opacity: 0.4 }}
+        whileInView={{ clipPath: "inset(0% 0% 0% 0% round 1.75rem)", opacity: 1 }}
+        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+        transition={{ duration: 1.3, ease: EASE, delay: (index % 3) * 0.08 }}
+        className={`group relative overflow-hidden rounded-[1.75rem] ${SHAPE[item.id]}`}
+      >
+        {media}
+        <span className="glass absolute top-3 left-3 z-10 flex h-8 items-center rounded-full px-3.5 text-xs font-medium text-paper sm:top-4 sm:left-4">
+          {item.label}
+        </span>
+        {/* Mouse: the caption slides in as a glass pill */}
+        <span
+          aria-hidden="true"
+          className="glass glass-refract absolute bottom-4 left-4 z-10 hidden max-w-[calc(100%-2rem)] translate-y-3 rounded-full px-4 py-2 text-sm text-paper opacity-0 transition-[opacity,translate] duration-500 ease-soft group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:block"
+        >
+          {item.caption}
+        </span>
+      </motion.div>
+      {/* Touch: a quiet caption under the image (screen readers always get it) */}
+      <figcaption className="px-1 text-sm text-fog [@media(hover:hover)]:sr-only">{item.caption}</figcaption>
+    </figure>
+  );
+}
 
-        <div className="col-span-12 flex flex-col gap-12 md:col-span-6 md:col-start-7 lg:col-span-7 lg:col-start-6 lg:pl-10">
-          <div className="flex flex-col gap-6">
-            <p className="running-head">Beyond code</p>
-            <ScrollLitText text={beyond.intro} className="lede" />
-          </div>
-          <ul className="border-t border-line">
-            {beyond.items.map((item, i) => (
-              <Reveal as="li" key={item.name} delay={i * 0.06} y={20} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[12rem_1fr] sm:gap-8">
-                <h3 className="font-display text-[1.45rem] tracking-tight">{item.name}</h3>
-                <p className="text-fog">{item.text}</p>
-              </Reveal>
-            ))}
-          </ul>
+export function BeyondCode() {
+  const items = beyond.items as BeyondItem[];
+  const [stage, frames, stories, home, events] = items;
+
+  return (
+    <section id="beyond" aria-label="Beyond the screen" className="section-pad overflow-x-clip border-t border-line">
+      <div className="shell flex flex-col gap-[clamp(3rem,6vw,5rem)]">
+        <RiseLines lines={beyond.title} className="font-display text-[clamp(3.5rem,1.4rem+8.5vw,9.5rem)] leading-[0.9] tracking-[-0.05em]" />
+
+        <div className="grid-12 gap-y-4 lg:gap-y-6">
+          <Frame item={stage} index={0} />
+          <Frame item={frames} index={1} />
+          <Frame item={stories} index={2} />
+          <Frame item={home} index={3} />
+          <Frame item={events} index={4} />
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, ease: EASE, delay: 0.2 }}
+            className="col-span-12 mt-6 lede max-w-[16ch] lg:col-span-4 lg:col-start-9 lg:mt-0 lg:self-end lg:pb-2"
+          >
+            {beyond.intro}
+          </motion.p>
         </div>
       </div>
     </section>

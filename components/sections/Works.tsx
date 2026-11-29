@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTrans
 import { ArrowUpRight, Play } from "lucide-react";
 import { projects, type Project } from "@/content/projects";
 import { shorts, type Short } from "@/content/shorts";
-import { EASE, Reveal, RiseLines } from "@/components/motion";
+import { EASE, Reveal } from "@/components/motion";
+import { SectionHead } from "@/components/SectionHead";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { VideoModal } from "@/components/VideoModal";
 
@@ -125,7 +126,7 @@ function KowiVerse() {
       <Reveal className="col-span-12 flex flex-col gap-5 md:col-span-4 md:self-end" delay={0.1}>
         <Meta project={p} />
         <h3 className="display-l">{p.title}</h3>
-        <p className="text-fog">{p.summary}</p>
+        <p className="max-w-[34ch] text-lg leading-snug text-paper/80">{p.summary}</p>
         <Tech project={p} />
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
           {p.link && <GlassButton href={p.link.url} label="Visit the site" />}
@@ -148,7 +149,7 @@ function CivicBudget() {
       <Reveal className="col-span-12 flex flex-col gap-5 md:col-span-5">
         <Meta project={p} />
         <h3 className="display-l">{p.title}</h3>
-        <p className="text-fog">{p.summary}</p>
+        <p className="max-w-[34ch] text-lg leading-snug text-paper/80">{p.summary}</p>
         <Tech project={p} />
         {p.facts && (
           <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-line pt-6 md:grid-cols-1 md:gap-6">
@@ -212,7 +213,6 @@ function ShortCard({ short, index, onPlay }: { short: Short; index: number; onPl
           <Play className="ml-0.5 size-4" strokeWidth={2} aria-hidden="true" />
         </span>
       </button>
-      <p className="mt-3 text-sm leading-snug text-paper/80">{short.title}</p>
     </li>
   );
 }
@@ -229,7 +229,7 @@ function Shorts() {
           <h3 className="display-l">{p.title}</h3>
         </Reveal>
         <Reveal className="col-span-12 flex flex-col gap-5 md:col-span-5 md:col-start-8 md:self-end" delay={0.1}>
-          <p className="text-fog">{p.summary}</p>
+          <p className="max-w-[34ch] text-lg leading-snug text-paper/80">{p.summary}</p>
           <Tech project={p} />
         </Reveal>
       </div>
@@ -250,10 +250,7 @@ export function Works() {
   return (
     <section id="work" aria-label="Selected work" className="section-pad scroll-mt-24 border-t border-line">
       <div className="shell flex flex-col gap-[clamp(6rem,14vw,12rem)]">
-        <div className="grid-12 gap-y-6">
-          <p className="running-head col-span-12 md:col-span-3 md:pt-4">Selected work</p>
-          <RiseLines lines={["Things I’ve built,", "one at a time"]} className="display-xl col-span-12 md:col-span-9" />
-        </div>
+        <SectionHead title={["Selected work"]} meta={`${projects.length} projects, 2026`} />
         <KowiVerse />
         <CivicBudget />
         <Shorts />

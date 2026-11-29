@@ -1,66 +1,98 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { now } from "@/content/profile";
-import { EASE, Reveal } from "@/components/motion";
+import { EASE, RiseLines } from "@/components/motion";
 
-/** "Right now I'm learning …" with the subject swapping every few seconds. */
-function Rotator() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setI((v) => (v + 1) % now.rotating.length), 2600);
-    return () => window.clearInterval(id);
-  }, []);
-  return (
-    <span className="relative inline-grid overflow-hidden align-bottom">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={now.rotating[i]}
-          initial={{ y: "100%", opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
-          exit={{ y: "-100%", opacity: 0 }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="whitespace-nowrap text-emerald [grid-area:1/1]"
-        >
-          {now.rotating[i]}.
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
+/** Asymmetric indents for the index (lg+), so the list reads like a journal page, not a table. */
+const INDENT = ["lg:pl-0", "lg:pl-[12%]", "lg:pl-[4%]", "lg:pl-[20%]", "lg:pl-[8%]", "lg:pl-[26%]", "lg:pl-[2%]"];
 
 export function Now() {
+  const [active, setActive] = useState(0);
+
   return (
     <section id="now" aria-label="Currently exploring" className="section-pad">
-      <div className="shell grid-12 gap-y-10">
-        <div className="col-span-12 flex flex-col gap-2 md:col-span-3 md:pt-4">
-          <p className="running-head">Currently exploring</p>
-          <p className="flex items-center gap-2 text-sm text-smoke">
-            <span className="size-1.5 rounded-full bg-emerald [animation:blink_2.4s_ease-in-out_infinite]" aria-hidden="true" />
-            Updated {now.updated}
-          </p>
+      <div className="shell grid-12 gap-y-14">
+        {/* Intro column */}
+        <div className="col-span-12 lg:col-span-4">
+          <div className="flex flex-col gap-6 lg:sticky lg:top-32">
+            <p className="flex items-center gap-2.5 text-xs font-medium tracking-[0.16em] text-fog">
+              <span className="relative flex size-1.5" aria-hidden="true">
+                <span className="absolute inset-0 animate-ping rounded-full bg-emerald/70" />
+                <span className="relative size-1.5 rounded-full bg-emerald" />
+              </span>
+              {now.date}
+            </p>
+            <RiseLines lines={now.title} className="display-l" />
+            <p className="max-w-[30ch] text-fog">{now.intro}</p>
+            <p className="hidden text-sm text-smoke tabular-nums lg:block" aria-hidden="true">
+              {String(active + 1).padStart(2, "0")} / {String(now.topics.length).padStart(2, "0")}
+            </p>
+          </div>
         </div>
-        <h2 className="display-l col-span-12 md:col-span-9">
-          Right now I’m learning <br className="hidden sm:block" />
-          <Rotator />
-          <span className="sr-only">{now.rotating.join(", ")}</span>
-        </h2>
 
-        <ul className="col-span-12 grid gap-px overflow-hidden rounded-[1.75rem] border border-line bg-line md:col-span-9 md:col-start-4 md:grid-cols-2">
-          {now.items.map((item, i) => (
-            <Reveal as="li" key={item.topic} delay={i * 0.06} y={20} className="group flex flex-col gap-2 bg-ink p-6 transition-colors duration-500 hover:bg-ink-2 md:p-8">
-              <h3 className="flex items-center gap-3 font-display text-[1.45rem] tracking-tight">
-                <span className="size-1.5 rounded-full bg-fog transition-colors duration-500 group-hover:bg-emerald" aria-hidden="true" />
-                {item.topic}
-              </h3>
-              <p className="text-[0.95rem] text-fog">{item.detail}</p>
-            </Reveal>
-          ))}
-          <li className="hidden bg-ink p-8 md:flex md:items-end">
-            <p className="text-sm text-smoke">No progress bars here. Learning doesn’t fit in a percentage.</p>
-          </li>
+        {/* Topic index */}
+        <ul className="col-span-12 border-b border-line lg:col-span-8" aria-label="Topics">
+          {now.topics.map((t, i) => {
+            const on = active === i;
+            return (
+              <motion.li
+                key={t.name}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                transition={{ duration: 0.9, ease: EASE, delay: i * 0.05 }}
+                className="border-t border-line"
+              >
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  onClick={() => setActive(i)}
+                  className={`group flex w-full flex-wrap items-center gap-x-6 gap-y-3 py-5 text-left md:py-6 ${INDENT[i]}`}
+                >
+                  <span className="flex items-baseline gap-4">
+                    <span
+                      aria-hidden="true"
+                      className={`size-2 shrink-0 translate-y-[-0.35em] rounded-full transition-all duration-500 ${
+                        on ? "scale-100 bg-emerald shadow-[0_0_14px_rgb(63_203_142/0.8)]" : "scale-75 bg-smoke"
+                      }`}
+                    />
+                    <span
+                      className={`font-display text-[clamp(1.9rem,1rem+2.6vw,3.6rem)] leading-[1] tracking-[-0.035em] transition-[color,translate] duration-500 ease-soft ${
+                        on ? "translate-x-2 text-paper" : "text-paper/35 group-hover:text-paper/70"
+                      }`}
+                    >
+                      {t.name}
+                    </span>
+                  </span>
+
+                  {!on && <span className="sr-only">{t.note}</span>}
+                  {/* One glass note that travels to the active topic */}
+                  <span className={`ml-auto md:min-h-10 ${on ? "" : "hidden md:block"}`} aria-hidden={!on}>
+                    {on && (
+                        <motion.span
+                          layoutId="now-note"
+                          transition={{ type: "spring", stiffness: 260, damping: 30 }}
+                          className="glass glass-refract inline-flex h-10 items-center rounded-full px-4 text-sm text-paper"
+                        >
+                          <motion.span
+                            key={t.name}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, ease: EASE, delay: 0.08 }}
+                          >
+                            {t.note}
+                          </motion.span>
+                        </motion.span>
+                      )}
+                  </span>
+                </button>
+              </motion.li>
+            );
+          })}
         </ul>
       </div>
     </section>

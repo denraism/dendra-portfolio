@@ -282,6 +282,12 @@
   100% { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
 }
 
+/* One film shot lighting up at a time, for the pipeline tile. */
+@keyframes shot {
+  0%, 4%, 100% { background-color: transparent; }
+  1% { background-color: rgb(63 203 142 / 0.55); }
+}
+
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
