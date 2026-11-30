@@ -123,6 +123,29 @@ function TypeFrame({ item }: { item: BeyondItem }) {
   );
 }
 
+/** A photo with large editorial type set in its dark upper area, clear of the faces. */
+function PhotoWithType({ item }: { item: BeyondItem }) {
+  const [big, small] = item.words ?? [item.label, ""];
+  return (
+    <>
+      <Image
+        src={item.images[0]}
+        alt={item.alt}
+        fill
+        sizes="(min-width: 1024px) 58vw, 100vw"
+        className="object-cover object-[50%_48%] transition-transform duration-[1.6s] ease-soft group-hover:scale-[1.05]"
+      />
+      <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(95%_110%_at_0%_0%,rgb(20_23_22/0.9),rgb(20_23_22/0.45)_45%,transparent_72%)]" />
+      <span className="absolute top-14 left-5 flex flex-col gap-1.5 sm:top-16 sm:left-6">
+        <span className="font-display text-[clamp(2.2rem,0.8rem+4.6vw,5.5rem)] leading-[0.85] font-semibold tracking-[-0.05em] text-paper [font-stretch:75%] [text-shadow:0_2px_28px_rgb(0_0_0/0.65)] transition-[letter-spacing] duration-700 ease-soft group-hover:tracking-[-0.03em]">
+          {big}
+        </span>
+        <span className="text-sm text-paper/70">{small}</span>
+      </span>
+    </>
+  );
+}
+
 function Frame({ item, index }: { item: BeyondItem; index: number }) {
   const media =
     item.images.length === 0 ? (
@@ -131,6 +154,8 @@ function Frame({ item, index }: { item: BeyondItem; index: number }) {
       <Stage item={item} />
     ) : item.id === "stories" ? (
       <Stories item={item} />
+    ) : item.words ? (
+      <PhotoWithType item={item} />
     ) : (
       <Frames item={item} />
     );

@@ -7,6 +7,7 @@ import { hero } from "@/content/profile";
 import { site } from "@/content/site";
 import { EASE } from "@/components/motion";
 import { GlassButton } from "@/components/glass/GlassButton";
+import { CodeGlyphs } from "./CodeGlyphs";
 
 const NAME = "Dendra";
 
@@ -105,6 +106,9 @@ export function Hero() {
           </span>
         ))}
       </motion.h1>
+
+      {/* 3D code symbols: in front of the name, behind the portrait */}
+      <CodeGlyphs area={section} />
 
       {/* Portrait in front of the name: the head overlaps the lower half of the letters */}
       <motion.div

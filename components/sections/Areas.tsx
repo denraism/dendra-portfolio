@@ -1,72 +1,137 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { areas, stack } from "@/content/profile";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { areas, stack, type Area } from "@/content/profile";
 import { EASE } from "@/components/motion";
 
-/** Big typographic labels; the tools behind each one appear on hover or tap. */
-function AreaWords() {
-  const [open, setOpen] = useState<string | null>(null);
+/** What the floating card shows for an area. */
+function Preview({ preview, compact = false }: { preview: Area["preview"]; compact?: boolean }) {
+  if (preview.kind === "image") {
+    return <Image src={preview.src} alt={compact ? "" : preview.alt} fill sizes={compact ? "64px" : "320px"} className="object-cover object-top" />;
+  }
+  if (preview.kind === "code") {
+    if (compact) {
+      return <span className="absolute inset-0 flex items-center justify-center bg-black/60 font-mono text-xs text-emerald">.py</span>;
+    }
+    return (
+      <span className="absolute inset-0 flex flex-col justify-center gap-1.5 bg-black/60 px-4 font-mono text-[0.7rem] leading-snug text-paper/85">
+        {preview.lines.map((l) => (
+          <span key={l} className={l.startsWith("$") ? "" : "text-emerald"}>
+            {l}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  // Machine learning: a quiet dot network, nothing claimed beyond "learning"
+  return (
+    <span className="absolute inset-0 flex items-end bg-[radial-gradient(rgb(63_203_142/0.55)_1.5px,transparent_1.5px)] bg-ink-2 [background-size:16px_16px] p-4">
+      {!compact && <span className="glass rounded-full px-3 py-1 text-xs text-paper">{preview.text}</span>}
+    </span>
+  );
+}
 
-  const current = areas.find((a) => a.name === open);
+/** Desktop: a glass card that follows the cursor over the list and swaps its visual per row. */
+function CursorCard({ active, list }: { active: number | null; list: React.RefObject<HTMLUListElement | null> }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 26 });
+  const sy = useSpring(y, { stiffness: 220, damping: 26 });
+
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      x.set(e.clientX - r.left);
+      y.set(e.clientY - r.top);
+    };
+    el.addEventListener("pointermove", move);
+    return () => el.removeEventListener("pointermove", move);
+  }, [list, x, y]);
+
+  const area = active === null ? null : areas[active];
 
   return (
-    <div className="flex flex-col gap-6">
-    <ul className="display-xl" aria-label="Areas I’m exploring">
-      {areas.map((a, i) => {
-        const active = open === a.name;
-        return (
-          <li key={a.name} className="relative inline">
-            <button
-              type="button"
-              aria-expanded={active}
-              onMouseEnter={() => setOpen(a.name)}
-              onMouseLeave={() => setOpen(null)}
-              onFocus={() => setOpen(a.name)}
-              onBlur={() => setOpen(null)}
-              onClick={() => setOpen(active ? null : a.name)}
-              className={`inline text-left transition-colors duration-500 ${active ? "text-emerald" : open ? "text-paper/25" : "text-paper"}`}
+    <motion.div
+      aria-hidden="true"
+      style={{ left: sx, top: sy }}
+      animate={{ opacity: area ? 1 : 0, scale: area ? 1 : 0.85 }}
+      transition={{ duration: 0.35, ease: EASE }}
+      className="glass pointer-events-none absolute z-20 hidden -translate-x-1/2 -translate-y-[115%] -rotate-3 rounded-[1.4rem] p-1.5 lg:block"
+    >
+      <div className="relative aspect-[4/3] w-[18rem] overflow-hidden rounded-[1.1rem] bg-ink-2">
+        <AnimatePresence initial={false}>
+          {area && (
+            <motion.div
+              key={area.name}
+              initial={{ opacity: 0, scale: 1.08 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              className="absolute inset-0"
             >
-              {a.name}
-              {i < areas.length - 1 && (
-                <span aria-hidden="true" className="text-smoke/60">
-                  {"\u00a0/"}
-                </span>
-              )}
-            </button>
-            {i < areas.length - 1 ? " " : ""}
-            <AnimatePresence>
-              {active && (
-                <motion.span
-                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                  className="glass glass-refract pointer-events-none absolute top-[calc(100%+0.4rem)] left-0 z-20 hidden gap-1.5 rounded-full p-1.5 font-sans text-sm tracking-normal whitespace-nowrap text-paper md:flex"
-                >
-                  {a.tools.map((t) => (
-                    <span key={t} className="rounded-full bg-white/8 px-3 py-1.5">
-                      {t}
-                    </span>
-                  ))}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </li>
+              <Preview preview={area.preview} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
+
+function AreaList() {
+  const list = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+
+  return (
+    <ul ref={list} className="relative border-b border-line" onMouseLeave={() => setActive(null)} aria-label="Areas I’m exploring">
+      <CursorCard active={active} list={list} />
+      {areas.map((a, i) => {
+        const on = active === i;
+        const dim = active !== null && !on;
+        return (
+          <motion.li
+            key={a.name}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+            transition={{ duration: 0.9, ease: EASE, delay: i * 0.05 }}
+            onMouseEnter={() => setActive(i)}
+            className="relative border-t border-line"
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute top-[-1px] left-0 h-px w-full origin-left bg-emerald transition-transform duration-700 ease-soft ${on ? "scale-x-100" : "scale-x-0"}`}
+            />
+            <div className="flex items-center gap-4 py-5 md:py-7">
+              <h3
+                className={`flex-1 font-display text-[clamp(2.1rem,1.1rem+3.6vw,5rem)] leading-[0.95] tracking-[-0.04em] transition-[color,translate] duration-500 ease-soft ${
+                  on ? "translate-x-3 text-emerald" : dim ? "text-paper/25" : "text-paper"
+                }`}
+              >
+                {a.name}
+              </h3>
+              {/* Phone and tablet: a small thumbnail instead of the cursor card */}
+              <span aria-hidden="true" className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-line lg:hidden">
+                <Preview preview={a.preview} compact />
+              </span>
+              <ul
+                className={`hidden flex-wrap justify-end gap-x-4 gap-y-1 text-sm transition-colors duration-500 md:flex md:max-w-[16rem] ${on ? "text-paper" : "text-fog"}`}
+                aria-label={`${a.name} tools`}
+              >
+                {a.tools.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+            <p className="-mt-2 pb-5 text-sm text-fog md:hidden">{a.tools.join(", ")}</p>
+          </motion.li>
         );
       })}
     </ul>
-      <p className="flex min-h-9 flex-wrap gap-1.5 text-sm md:hidden" aria-live="polite">
-        {current
-          ? current.tools.map((t) => (
-              <span key={t} className="glass rounded-full px-3 py-1.5">
-                {t}
-              </span>
-            ))
-          : <span className="py-1.5 text-fog">Tap an area to see the tools.</span>}
-      </p>
-    </div>
   );
 }
 
@@ -94,9 +159,12 @@ function StackStrip() {
 export function Areas() {
   return (
     <section id="areas" aria-label="Areas I’m exploring" className="section-pad overflow-x-clip pt-0">
-      <div className="shell flex flex-col gap-14">
-        <p className="text-sm text-fog">Areas I’m exploring</p>
-        <AreaWords />
+      <div className="shell flex flex-col gap-10">
+        <div className="flex items-end justify-between gap-6">
+          <p className="text-sm text-fog">Areas I’m exploring</p>
+          <p className="hidden text-sm text-smoke lg:block">Hover a row</p>
+        </div>
+        <AreaList />
       </div>
       <div className="mt-[clamp(4rem,8vw,7rem)]">
         <StackStrip />

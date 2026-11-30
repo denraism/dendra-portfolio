@@ -11,23 +11,82 @@ export const hero = {
 };
 
 export const about = {
-  lede: "I’m Dendra, a first-year computing student in Bali. I learn by building: websites, AI tools, data and short films.",
+  /** One short line, set huge. */
+  headline: ["I learn by", "building."],
+  /** The glass ID card next to it. */
+  card: {
+    name: "Dendra",
+    photo: "/images/dendra-cutout.png",
+    rows: [
+      { label: "Studying", value: "Information Systems" },
+      { label: "Campus", value: "Undiksha, Year 1" },
+    ],
+    since: "2026",
+  },
+  /** Milestones; each has a small visual. `media` paths are real images. */
   journey: [
-    { when: "2024/25", what: "Student council chair" },
-    { when: "2026", what: "Computing degree" },
-    { when: "2026", what: "Six animated shorts" },
-    { when: "2026", what: "KowiVerse, CivicBudget Bali" },
-  ],
+    { when: "2024/25", what: "Student council chair", media: { kind: "avatar", src: "/images/dendra-avatar.png" } },
+    { when: "2026", what: "Information Systems, Undiksha", media: { kind: "chip", text: "Year 1" } },
+    {
+      when: "2026",
+      what: "Six animated shorts",
+      media: { kind: "stack", src: ["/images/shorts/tinggi.webp", "/images/shorts/gravitasi.webp", "/images/shorts/hujan-terbalik.webp"] },
+    },
+    {
+      when: "2026",
+      what: "KowiVerse, CivicBudget Bali",
+      media: { kind: "stack", src: ["/images/projects/kowiverse.webp", "/images/projects/civicbudget.webp"] },
+    },
+  ] as JourneyItem[],
 };
 
-/** Areas of exploration as labels; tools appear on hover. No skill levels. */
-export const areas: { name: string; tools: string[] }[] = [
-  { name: "Web development", tools: ["Next.js", "React", "TypeScript", "Tailwind"] },
-  { name: "Python", tools: ["Data extraction", "Scripts", "Audio"] },
-  { name: "AI", tools: ["Gemini API", "Ollama", "AI films"] },
-  { name: "Machine learning", tools: ["Learning the basics"] },
-  { name: "Creative technology", tools: ["three.js", "Remotion"] },
-  { name: "Digital products", tools: ["KowiVerse", "CivicBudget Bali"] },
+export type JourneyItem = {
+  when: string;
+  what: string;
+  media: { kind: "avatar"; src: string } | { kind: "chip"; text: string } | { kind: "stack"; src: string[] };
+};
+
+/**
+ * Areas of exploration. No skill levels. Each has a preview that follows the
+ * cursor: a real image, or a small code/visual card where there is none.
+ */
+export type Area = {
+  name: string;
+  tools: string[];
+  preview: { kind: "image"; src: string; alt: string } | { kind: "code"; lines: string[] } | { kind: "dots"; text: string };
+};
+
+export const areas: Area[] = [
+  {
+    name: "Web development",
+    tools: ["Next.js", "React", "TypeScript", "Tailwind"],
+    preview: { kind: "image", src: "/images/projects/civicbudget.webp", alt: "CivicBudget Bali, a Next.js web app" },
+  },
+  {
+    name: "Python",
+    tools: ["Data extraction", "Scripts", "Audio"],
+    preview: { kind: "code", lines: ["$ python build_dataset.py data", "› 2,364 sub-activities", "› 74/74 checks passed"] },
+  },
+  {
+    name: "AI",
+    tools: ["Gemini API", "Ollama", "AI films"],
+    preview: { kind: "image", src: "/images/beyond/storyboard-mimpi-lila.webp", alt: "Frames from an AI-made short film" },
+  },
+  {
+    name: "Machine learning",
+    tools: ["Learning the basics"],
+    preview: { kind: "dots", text: "Learning the basics" },
+  },
+  {
+    name: "Creative technology",
+    tools: ["three.js", "Remotion"],
+    preview: { kind: "image", src: "/images/shorts/gravitasi.webp", alt: "A 3D scene from the short Gravitasi" },
+  },
+  {
+    name: "Digital products",
+    tools: ["KowiVerse", "CivicBudget Bali"],
+    preview: { kind: "image", src: "/images/projects/kowiverse.webp", alt: "KowiVerse home page" },
+  },
 ];
 
 /** Tools that show up in real projects, for the moving strip. */
@@ -122,10 +181,10 @@ export const beyond = {
     {
       id: "events",
       label: "Events",
-      caption: "On the events team.",
-      images: [],
-      alt: "",
-      words: ["INTEGER 8", "sie acara"],
+      caption: "With the INTEGER #8 crew.",
+      images: ["/images/beyond/integer-8-crew.webp"],
+      alt: "The INTEGER #8 event crew in black shirts, posing in front of the night stage",
+      words: ["INTEGER #8", "sie acara"],
     },
   ] satisfies BeyondItem[],
 };

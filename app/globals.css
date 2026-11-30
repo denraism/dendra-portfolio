@@ -247,6 +247,36 @@
     transform: translateY(-100%);
   }
 
+  /* Hero code symbols, extruded in CSS 3D (see CodeGlyphs). */
+  .glyph {
+    transform-style: preserve-3d;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+  .glyph-spin {
+    position: relative;
+    display: block;
+    transform-style: preserve-3d;
+    animation: glyph-float var(--dur, 14s) ease-in-out infinite alternate;
+  }
+  .glyph-layer {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .glyph-face {
+    position: relative;
+    display: block;
+    background-image: linear-gradient(140deg, #d9ddd9 0%, #8a908c 30%, #3f4542 62%, #24513f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.25));
+  }
+
   /* Code-editor windows in the playground. */
   .rich .g { color: #8fe3b9; }
   .rich .b { color: #86a8f0; }
@@ -275,6 +305,17 @@
     color: var(--color-smoke);
     font-variant-numeric: tabular-nums;
   }
+}
+
+@keyframes glyph-float {
+  0% { transform: rotateX(var(--rx0)) rotateY(var(--ry0)) rotateZ(var(--rz0)) translateY(0); }
+  100% { transform: rotateX(var(--rx1)) rotateY(var(--ry1)) rotateZ(var(--rz1)) translateY(-14px); }
+}
+
+/* The ID card swinging gently on its lanyard. */
+@keyframes sway {
+  0% { transform: rotate(-2.2deg); }
+  100% { transform: rotate(2.2deg); }
 }
 
 @keyframes drift {
