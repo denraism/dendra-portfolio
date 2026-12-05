@@ -38,7 +38,7 @@ function Preview({ project, className = "", aspect = "aspect-[16/10]" }: { proje
       </motion.div>
       <div aria-hidden="true" className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" />
       {link && (
-        <span className="glass absolute top-4 left-4 flex h-9 items-center gap-2 rounded-full px-4 text-sm text-paper">
+        <span className="glass absolute top-4 left-4 flex h-9 items-center gap-2 rounded-full bg-ink/70 px-4 text-sm text-paper">
           <span className="size-1.5 rounded-full bg-emerald" aria-hidden="true" />
           {link.label}
         </span>
@@ -52,7 +52,7 @@ function Preview({ project, className = "", aspect = "aspect-[16/10]" }: { proje
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="glass glass-refract pointer-events-none absolute flex size-24 -translate-1/2 items-center justify-center gap-1 rounded-full text-sm font-medium text-paper"
+            className="glass glass-refract pointer-events-none absolute flex size-24 -translate-1/2 items-center justify-center gap-1 rounded-full bg-ink/55 text-sm font-medium text-paper"
           >
             Visit <ArrowUpRight className="size-3.5" strokeWidth={2} />
           </motion.span>
@@ -142,8 +142,8 @@ function KowiVerse() {
 }
 
 /** 2 — text and real figures first, image offset to the right. */
-function CivicBudget() {
-  const p = byslug("civicbudget-bali");
+function CheckoutReality() {
+  const p = byslug("checkout-reality");
   return (
     <article className="grid-12 gap-y-10">
       <Reveal className="col-span-12 flex flex-col gap-5 md:col-span-5">
@@ -166,6 +166,14 @@ function CivicBudget() {
             ))}
           </dl>
         )}
+        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {p.link && <GlassButton href={p.link.url} label="Try the simulator" />}
+          {p.source && (
+            <a href={p.source} target="_blank" rel="noopener noreferrer" className="text-sm text-fog underline-offset-4 transition-colors hover:text-paper hover:underline">
+              Source on GitHub<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
       </Reveal>
       <Reveal className="col-span-12 md:col-span-7 md:col-start-6 md:mt-28" delay={0.1} y={80}>
         <Preview project={p} aspect="aspect-[4/3]" />
@@ -252,7 +260,7 @@ export function Works() {
       <div className="shell flex flex-col gap-[clamp(6rem,14vw,12rem)]">
         <SectionHead title={["Selected work"]} meta={`${projects.length} projects, 2026`} />
         <KowiVerse />
-        <CivicBudget />
+        <CheckoutReality />
         <Shorts />
       </div>
     </section>

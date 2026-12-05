@@ -34,8 +34,8 @@ export const about = {
     },
     {
       when: "2026",
-      what: "KowiVerse, CivicBudget Bali",
-      media: { kind: "stack", src: ["/images/projects/kowiverse.webp", "/images/projects/civicbudget.webp"] },
+      what: "KowiVerse, Checkout Reality",
+      media: { kind: "stack", src: ["/images/projects/kowiverse.webp", "/images/projects/checkout-reality.webp"] },
     },
   ] as JourneyItem[],
 };
@@ -60,16 +60,16 @@ export const areas: Area[] = [
   {
     name: "Web development",
     tools: ["Next.js", "React", "TypeScript", "Tailwind"],
-    preview: { kind: "image", src: "/images/projects/civicbudget.webp", alt: "CivicBudget Bali, a Next.js web app" },
+    preview: { kind: "image", src: "/images/projects/checkout-reality.webp", alt: "Checkout Reality, a Next.js web app" },
   },
   {
     name: "Python",
-    tools: ["Data extraction", "Scripts", "Audio"],
-    preview: { kind: "code", lines: ["$ python build_dataset.py data", "› 2,364 sub-activities", "› 74/74 checks passed"] },
+    tools: ["Scripts", "Audio mixing"],
+    preview: { kind: "code", lines: ["$ python hujan_audio.py", "› audio/mix.wav", "› audio/stems/"] },
   },
   {
     name: "AI",
-    tools: ["Gemini API", "Ollama", "AI films"],
+    tools: ["Ollama", "AI films", "AI coding tools"],
     preview: { kind: "image", src: "/images/beyond/storyboard-mimpi-lila.webp", alt: "Frames from an AI-made short film" },
   },
   {
@@ -84,7 +84,7 @@ export const areas: Area[] = [
   },
   {
     name: "Digital products",
-    tools: ["KowiVerse", "CivicBudget Bali"],
+    tools: ["KowiVerse", "Checkout Reality"],
     preview: { kind: "image", src: "/images/projects/kowiverse.webp", alt: "KowiVerse home page" },
   },
 ];
@@ -97,13 +97,11 @@ export const stack = [
   "Tailwind CSS",
   "Framer Motion",
   "Python",
-  "Supabase",
-  "Gemini API",
   "Ollama",
   "three.js",
   "Remotion",
   "ffmpeg",
-  "Recharts",
+  "Zustand",
   "Vitest",
 ];
 
