@@ -172,8 +172,8 @@ export const beyond = {
       id: "home",
       label: "Home",
       caption: "Where I live and build.",
-      images: [],
-      alt: "",
+      images: ["/images/beyond/bali-jungle-shrines.webp"],
+      alt: "Old stone shrines carved into a jungle cliff in Bali",
       words: ["Bali", "Indonesia"],
     },
     {

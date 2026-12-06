@@ -89,25 +89,44 @@ function Stories({ item }: { item: BeyondItem }) {
   );
 }
 
-/** Typographic frame for moments without a photo yet. */
+/**
+ * Big type at the bottom of the frame, over a photo when there is one
+ * (otherwise a pattern). The home frame also shows the local time.
+ */
 function TypeFrame({ item }: { item: BeyondItem }) {
   const time = useLocalTime(site.location.timeZone);
   const home = item.id === "home";
+  const photo = item.images[0];
   const [big, small] = item.words ?? [item.label, ""];
   return (
     <div
       className={`absolute inset-0 flex flex-col justify-end gap-2 overflow-hidden p-6 ${
-        home
-          ? "bg-[#0d3b2b] bg-[radial-gradient(rgb(233_234_229/0.09)_1px,transparent_1px)] [background-size:18px_18px]"
-          : "bg-ink-2 bg-[repeating-linear-gradient(135deg,rgb(233_234_229/0.05)_0_1px,transparent_1px_14px)]"
+        photo
+          ? "bg-ink-2"
+          : home
+            ? "bg-[#0d3b2b] bg-[radial-gradient(rgb(233_234_229/0.09)_1px,transparent_1px)] [background-size:18px_18px]"
+            : "bg-ink-2 bg-[repeating-linear-gradient(135deg,rgb(233_234_229/0.05)_0_1px,transparent_1px_14px)]"
       }`}
     >
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute size-[80%] rounded-full blur-3xl [animation:drift_14s_ease-in-out_infinite_alternate] ${
-          home ? "top-[-30%] right-[-20%] bg-emerald/30" : "bottom-[-40%] left-[-10%] bg-emerald/12"
-        }`}
-      />
+      {photo ? (
+        <>
+          <Image
+            src={photo}
+            alt={item.alt}
+            fill
+            sizes="(min-width: 1024px) 34vw, 50vw"
+            className="object-cover object-[64%_50%] transition-transform duration-[1.8s] ease-soft group-hover:scale-[1.06]"
+          />
+          <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(20_23_22/0.85),rgb(20_23_22/0.35)_45%,transparent_70%)]" />
+        </>
+      ) : (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute size-[80%] rounded-full blur-3xl [animation:drift_14s_ease-in-out_infinite_alternate] ${
+            home ? "top-[-30%] right-[-20%] bg-emerald/30" : "bottom-[-40%] left-[-10%] bg-emerald/12"
+          }`}
+        />
+      )}
       <span className="relative font-display text-[clamp(2.6rem,1.2rem+4.5vw,5.5rem)] leading-[0.85] font-semibold tracking-[-0.05em] [font-stretch:75%] transition-[letter-spacing] duration-700 ease-soft group-hover:tracking-[-0.02em]">
         {big}
       </span>
@@ -149,7 +168,7 @@ function PhotoWithType({ item }: { item: BeyondItem }) {
 
 function Frame({ item, index }: { item: BeyondItem; index: number }) {
   const media =
-    item.images.length === 0 ? (
+    item.images.length === 0 || item.id === "home" ? (
       <TypeFrame item={item} />
     ) : item.id === "stage" ? (
       <Stage item={item} />
