@@ -312,6 +312,16 @@
   100% { transform: rotateX(var(--rx1)) rotateY(var(--ry1)) rotateZ(var(--rz1)) translateY(-14px); }
 }
 
+/* Spotify card: equaliser bars.  */
+@keyframes vinyl {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes eq {
+  0% { transform: scaleY(0.25); }
+  100% { transform: scaleY(1); }
+}
+
 /* The ID card swinging gently on its lanyard. */
 @keyframes sway {
   0% { transform: rotate(-2.2deg); }

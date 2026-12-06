@@ -186,3 +186,10 @@ export const beyond = {
     },
   ] satisfies BeyondItem[],
 };
+
+/** The playlist on the Beyond the Screen spread. */
+export const playlist = {
+  label: "On repeat",
+  title: "bauk aja biar memorable",
+  url: "https://open.spotify.com/playlist/1ngqfPtrAyDyVj0usmxgbs",
+};

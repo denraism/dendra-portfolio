@@ -7,6 +7,7 @@ import { beyond, type BeyondItem } from "@/content/profile";
 import { site } from "@/content/site";
 import { EASE, RiseLines } from "@/components/motion";
 import { useLocalTime } from "@/components/useLocalTime";
+import { SpotifyCard } from "./SpotifyCard";
 
 /** Where each frame sits in the spread (lg+)… */
 const GRID: Record<BeyondItem["id"], string> = {
@@ -202,15 +203,18 @@ export function BeyondCode() {
           <Frame item={stories} index={2} />
           <Frame item={home} index={3} />
           <Frame item={events} index={4} />
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, ease: EASE, delay: 0.2 }}
-            className="col-span-12 mt-6 lede max-w-[16ch] lg:col-span-4 lg:col-start-9 lg:mt-0 lg:self-end lg:pb-2"
-          >
-            {beyond.intro}
-          </motion.p>
+          <div className="col-span-12 mt-6 flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:mt-0 lg:self-end lg:pl-6">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, ease: EASE, delay: 0.2 }}
+              className="lede max-w-[16ch]"
+            >
+              {beyond.intro}
+            </motion.p>
+            <SpotifyCard />
+          </div>
         </div>
       </div>
     </section>

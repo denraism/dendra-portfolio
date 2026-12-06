@@ -50,3 +50,7 @@ Hero → About → Areas I’m exploring → Selected work → Playground → Ho
 
 - Set `NEXT_PUBLIC_SITE_URL` in your hosting environment (e.g. Vercel) so share links use the real domain.
 - Check the copy in `content/profile.ts` once more; it only states things you confirmed.
+
+## Credits
+
+- The interactive 3D lanyard badge (`components/lanyard/Lanyard.tsx`) is adapted from the Lanyard component in [React Bits](https://github.com/DavidHDev/react-bits) by David Haz, used under its MIT + Commons Clause license (notice kept in the file). The badge face, back and strap are drawn for this site in `components/lanyard/badgeImages.ts`.

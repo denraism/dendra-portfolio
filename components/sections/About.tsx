@@ -7,6 +7,7 @@ import { about } from "@/content/profile";
 import { site } from "@/content/site";
 import { useLocalTime } from "@/components/useLocalTime";
 import { Journey } from "./Journey";
+import { LanyardBadge } from "@/components/lanyard/LanyardBadge";
 
 function LitWord({ text, progress, range }: { text: string; progress: MotionValue<number>; range: [number, number] }) {
   const opacity = useTransform(progress, range, [0.15, 1]);
@@ -124,11 +125,22 @@ export function About() {
     <section id="about" aria-label="About" className="section-pad scroll-mt-24 overflow-x-clip">
       <div className="shell flex flex-col gap-[clamp(4rem,9vw,8rem)]">
         <div className="grid-12 items-center gap-y-6">
-          <div className="col-span-12 lg:col-span-7">
+          <div className="pointer-events-none relative z-10 col-span-12 lg:col-span-7 lg:col-start-1 lg:row-start-1">
             <Headline />
           </div>
-          <div className="col-span-12 lg:col-span-4 lg:col-start-9 lg:-mt-24">
-            <IdCard />
+          {/* Wider than its look so the badge has room to swing */}
+          <div className="col-span-12 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:-mt-16">
+            <LanyardBadge
+              content={{
+                name: about.card.name,
+                photo: about.card.photo,
+                tag: "Student",
+                rows: [...about.card.rows, { label: "Based in", value: site.location.place }],
+                year: about.card.since,
+                backLine: site.role,
+              }}
+              fallback={<IdCard />}
+            />
           </div>
         </div>
         <Journey />

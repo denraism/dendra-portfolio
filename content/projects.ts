@@ -46,7 +46,6 @@ export const projects: Project[] = [
     facts: [
       { value: "88", label: "real-price products" },
       { value: "3", label: "ways to pay" },
-      { value: "0", label: "data collected" },
     ],
   },
   {
