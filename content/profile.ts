@@ -190,6 +190,7 @@ export const beyond = {
 /** The playlist on the Beyond the Screen spread. */
 export const playlist = {
   label: "On repeat",
-  title: "bauk aja biar memorable",
+  title: "Tune in to my Spotify",
+  cover: "/images/beyond/playlist-cover-hearts.webp",
   url: "https://open.spotify.com/playlist/1ngqfPtrAyDyVj0usmxgbs",
 };

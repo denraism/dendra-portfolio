@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { playlist } from "@/content/profile";
@@ -24,7 +25,7 @@ export function SpotifyCard() {
       href={playlist.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Listen to “${playlist.title}” on Spotify (opens in a new tab)`}
+      aria-label="Open my playlist on Spotify (opens in a new tab)"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
@@ -41,11 +42,9 @@ export function SpotifyCard() {
             </span>
           </span>
         </span>
-        <span className="absolute inset-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#0d6b4a,#3fcb8e)] shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-10px_rgb(0_0_0/0.8)]">
-          <span className="absolute inset-0 bg-[radial-gradient(rgb(20_23_22/0.18)_1px,transparent_1px)] [background-size:9px_9px]" />
-          <span className="absolute right-2.5 bottom-2 left-2.5 font-display text-[0.8rem] leading-tight font-semibold tracking-tight text-ink">
-            {playlist.title}
-          </span>
+        <span className="absolute inset-0 overflow-hidden rounded-xl bg-emerald shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-10px_rgb(0_0_0/0.8)]">
+          <Image src={playlist.cover} alt="" fill sizes="112px" className="object-cover transition-transform duration-700 ease-soft group-hover:scale-105" />
+          <span className="absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]" />
         </span>
       </span>
 
@@ -59,7 +58,7 @@ export function SpotifyCard() {
             ))}
           </span>
         </span>
-        <span className="truncate font-display text-[1.35rem] leading-tight tracking-[-0.02em] text-paper">{playlist.title}</span>
+        <span className="font-display text-[clamp(1.15rem,1rem+0.6vw,1.35rem)] leading-tight tracking-[-0.02em] text-balance text-paper">{playlist.title}</span>
         <span className="flex items-center gap-1 text-sm text-fog transition-colors duration-500 group-hover:text-emerald">
           Open in Spotify
           <ArrowUpRight className="size-3.5 transition-transform duration-500 ease-soft group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2} />
